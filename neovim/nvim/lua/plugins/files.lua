@@ -209,7 +209,11 @@ return {
 						},
 						["P"] = { "toggle_preview", config = { use_float = false } },
 						["F"] = "clear_filter",
-						-- ["/"] = "none",
+						["/"] = "none",
+						["f"] = { "fuzzy_finder", config = { keep_filter_on_submit = true } },
+						["s"] = function()
+							require("flash").jump({ search = { multi_window = false } })
+						end,
 						["<c-s>"] = "open_split",
 						["<c-v>"] = "open_vsplit",
 						["<c-f>"] = "none",
