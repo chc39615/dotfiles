@@ -229,3 +229,52 @@ map("n", "<leader>qs", function()
 		vim.cmd("wincmd p") -- Return to previous window
 	end
 end, { desc = "sort quickfix", noremap = true, silent = true })
+
+-- markdown code block text objects (inner / around)
+local function code_block_bounds(inner)
+	local cur = vim.api.nvim_win_get_cursor(0)[1]
+	local fences = {}
+	for i, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+		if line:match("^```") then
+			table.insert(fences, i)
+		end
+	end
+	-- fences are assumed to alternate: opening, closing, opening, closing...
+	for j = 1, #fences - 1, 2 do
+		local opening = fences[j]
+		local closing = fences[j + 1]
+		if cur >= opening and cur <= closing then
+			if inner then
+				opening = opening + 1
+				closing = closing - 1
+			end
+			if opening <= closing then
+				return opening, closing
+			end
+			return nil
+		end
+	end
+	return nil
+end
+
+local function select_code_block(inner)
+	local start_line, end_line = code_block_bounds(inner)
+	if not start_line then
+		return
+	end
+	-- local mode = vim.api.nvim_get_mode().mode
+	-- if mode ~= "V" and mode ~= "v" and mode ~= "" then
+	-- 	vim.api.nvim_cmd({ cmd = "normal", bang = true, args = { "V" } }, {})
+	-- end
+	vim.api.nvim_cmd({ cmd = "normal", bang = true, args = { "V" } }, {})
+	vim.api.nvim_win_set_cursor(0, { start_line, 0 })
+	vim.api.nvim_cmd({ cmd = "normal", bang = true, args = { "o" } }, {})
+	vim.api.nvim_win_set_cursor(0, { end_line, 0 })
+end
+
+-- expose for <cmd>lua mappings (operator-pending needs Ex-command form)
+_G.select_code_block = select_code_block
+
+-- use backticks to avoid clashing with treesitter's existing `ic`/`ac` (inner/around class)
+map({ "x", "o" }, "ib", "<cmd>lua _G.select_code_block(true)<cr>", { desc = "inner code block", silent = true })
+map({ "x", "o" }, "ab", "<cmd>lua _G.select_code_block(false)<cr>", { desc = "around code block", silent = true })
