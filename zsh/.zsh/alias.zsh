@@ -39,3 +39,9 @@ alias du='du -ch'
 ## git
 alias gitlog='git log --oneline -10'
 
+## fix mouse
+alias fixmouse="printf '\033[?1000l\033[?1002l\033[?1003l\033[?1006l'"
+# as ssh client: reset mouse tracking whenever ssh exits (incl. disconnect)
+ssh() { command ssh "$@"; local rc=$?; fixmouse; return $rc; }
+# as ssh host: on login, reset the client terminal's stuck mouse mode (after a dropped session)
+[[ -n $SSH_CONNECTION && -z $TMUX ]] && fixmouse
