@@ -26,6 +26,7 @@ config.font = wezterm.font_with_fallback({
 	"JetBrainsMono Nerd Font Mono",
 	"FiraCode Nerd Font",
 })
+-- 中文測試
 config.font_size = 16
 
 config.native_macos_fullscreen_mode = true
@@ -383,27 +384,26 @@ config.mouse_bindings = {
 		end),
 	},
 
+	-- Scrolling up while holding CTRL increases the font size
+	{
+		event = { Down = { streak = 1, button = { WheelUp = 1 } } },
+		mods = "CTRL",
+		action = act.IncreaseFontSize,
+	},
 
-    -- Scrolling up while holding CTRL increases the font size
-    {
-        event = { Down = { streak = 1, button = { WheelUp = 1 } } },
-        mods = 'CTRL',
-        action = act.IncreaseFontSize,
-    },
+	-- Scrolling down while holding CTRL decreases the font size
+	{
+		event = { Down = { streak = 1, button = { WheelDown = 1 } } },
+		mods = "CTRL",
+		action = act.DecreaseFontSize,
+	},
 
-    -- Scrolling down while holding CTRL decreases the font size
-    {
-        event = { Down = { streak = 1, button = { WheelDown = 1 } } },
-        mods = 'CTRL',
-        action = act.DecreaseFontSize,
-    },
-
-    -- reset font size
-    {
-        event = { Down = { streak = 1, button = 'Middle' } },
-        mods = 'CTRL',
-        action = act.ResetFontSize,
-    },
+	-- reset font size
+	{
+		event = { Down = { streak = 1, button = "Middle" } },
+		mods = "CTRL",
+		action = act.ResetFontSize,
+	},
 }
 
 -- and finally, return the configuration to wezterm
