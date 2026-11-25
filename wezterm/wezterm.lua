@@ -343,6 +343,9 @@ config.keys = {
 	{ key = "F9", mods = "SHIFT", action = act.SendString("\x1b[20;4~") }, -- SHIFT+F9
 	{ key = "F11", mods = "SHIFT", action = act.SendString("\x1b[23;4~") }, -- SHIFT+F11
 
+	-- macOS Rime: Karabiner turns Caps into Shift+F8 (Rime toggles ascii_mode); don't let it reach the terminal too
+	{ key = "F8", mods = "SHIFT", action = act.Nop },
+
 	-- rename tab
 	{
 		key = "e",

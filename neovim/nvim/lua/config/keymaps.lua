@@ -278,3 +278,7 @@ _G.select_code_block = select_code_block
 -- use backticks to avoid clashing with treesitter's existing `ic`/`ac` (inner/around class)
 map({ "x", "o" }, "ib", "<cmd>lua _G.select_code_block(true)<cr>", { desc = "inner code block", silent = true })
 map({ "x", "o" }, "ab", "<cmd>lua _G.select_code_block(false)<cr>", { desc = "around code block", silent = true })
+
+-- macOS Rime: Karabiner turns Caps into Shift+F8 (Rime toggles ascii_mode). GUIs like Neovide
+-- also pass the key to nvim, so swallow it (WezTerm does this in its own config).
+map({ "n", "i", "v", "c", "t" }, "<S-F8>", "<Nop>", { desc = "ignore Caps (Rime toggle key)" })
