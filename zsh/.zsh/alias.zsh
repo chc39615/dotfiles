@@ -25,12 +25,16 @@ alias nowdate='date +"%Y-%m-%d"'
 
 
 # do not delete / or prompt if deleting more than 3 files at a time #
+# 互動確認只給人用:agent 的 shell 沒人回答提示,rm/mv/cp 會卡住。
+# Claude Code 有 CLAUDECODE、Codex 指令有 CODEX_THREAD_ID;Codex TUI 的 shell snapshot 兩個都沒有,靠 stdin 不是 tty 判斷
+if [[ -t 0 && -z $CLAUDECODE && -z $CODEX_THREAD_ID ]]; then
 alias rm='rm -i'
  
 # confirmation #
 alias mv='mv -i'
 alias cp='cp -i'
 alias ln='ln -i'
+fi
  
 ## set some other defaults ##
 alias df='df -H'
