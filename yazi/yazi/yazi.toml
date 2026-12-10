@@ -1,0 +1,10 @@
+[opener]
+play = [
+    { run = 'open -a IINA %s', orphan = true, for="macos", desc="Open With IINA"}
+]
+
+[open]
+prepend_rules = [
+    { mime = "video/*", use = "play" },
+    { mime = "audio/*", use = "play" },
+]

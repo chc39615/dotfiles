@@ -1,5 +1,6 @@
 backup/
 tmux/.tmux/plugins
+yazi/yazi/flavors/
 zed/zed/prompts/
 .DS_Store
 neovim/nvim/lazy-lock.json
