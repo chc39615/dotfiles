@@ -16,7 +16,29 @@ return {
 			-- Luckily, the only things that those plugins need are the custom queries, which we make available
 			-- during startup.
 			require("lazy.core.loader").add_to_rtp(plugin)
+			-- nvim >= 0.12: a match capture is always TSNode[] (the `all = false` option is gone), but the plugin's
+			-- predicates/directives still expect a single TSNode ("attempt to call method 'range'" on markdown).
+			-- Wrap them so they see the last node of each capture.
+			local q = vim.treesitter.query
+			local add_pred, add_dir = q.add_predicate, q.add_directive
+			if vim.fn.has("nvim-0.12") == 1 then
+				local function wrap(add)
+					return function(name, handler, opts)
+						add(name, function(match, ...)
+							local single = setmetatable({}, {
+								__index = function(_, k)
+									local n = match[k]
+									return type(n) == "table" and n[#n] or n
+								end,
+							})
+							return handler(single, ...)
+						end, opts)
+					end
+				end
+				q.add_predicate, q.add_directive = wrap(add_pred), wrap(add_dir)
+			end
 			require("nvim-treesitter.query_predicates")
+			q.add_predicate, q.add_directive = add_pred, add_dir
 		end,
 		cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
 		keys = {
