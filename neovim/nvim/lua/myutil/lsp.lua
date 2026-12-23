@@ -35,8 +35,8 @@ function M.formatter(opts)
 		sources = function(buf)
 			local clients = M.get_clients(Myutil.merge({}, filter, { bufnr = buf }))
 			local ret = vim.tbl_filter(function(client)
-				return client.supports_method("textDocument/formatting")
-					or client.supports_method("textDocument/rangeFormatting")
+				return client:supports_method("textDocument/formatting")
+					or client:supports_method("textDocument/rangeFormatting")
 			end, clients)
 
 			return vim.tbl_map(function(client)
@@ -76,15 +76,9 @@ function M.on_rename(from, to, rename)
 
 	local clients = M.get_clients()
 	for _, client in ipairs(clients) do
-		if client.supports_method("workspace/willRenameFiles") then
+		if client:supports_method("workspace/willRenameFiles") then
 			print("support workspace/willRenameFiles")
-			local resp = client.request_sync("workspace/willRenameFiles", changes, 1000, 0)
-			if resp and resp.result ~= nil then
-				vim.lsp.util.apply_workspace_edit(resp.result, client.offset_encoding)
-			end
-		elseif client.supports_method("workspace/fileOperations/willRename") then
-			print("support workspace/fileOperations/willRename")
-			local resp = client.request_sync("workspace/fileOperations/willRename", changes, 1000, 0)
+			local resp = client:request_sync("workspace/willRenameFiles", changes, 1000, 0)
 			if resp and resp.result ~= nil then
 				vim.lsp.util.apply_workspace_edit(resp.result, client.offset_encoding)
 			end
@@ -98,12 +92,9 @@ function M.on_rename(from, to, rename)
 	end
 
 	for _, client in ipairs(clients) do
-		if client.supports_method("workspace/didRenameFiles") then
+		if client:supports_method("workspace/didRenameFiles") then
 			print("support workspace/didRenameFiles")
-			client.notify("workspace/didRenameFiles", changes)
-		elseif client.supports_method("workspace/fileOperations/didRename") then
-			print("support workspace/fileOperations/didRename")
-			client.notify("workspace/fileOperations/didRename")
+			client:notify("workspace/didRenameFiles", changes)
 		else
 			print("not support didRename")
 		end
@@ -241,7 +232,7 @@ function M._check_methods(client, buffer)
 	for method, clients in pairs(M._supports_method) do
 		clients[client] = clients[client] or {}
 		if not clients[client][buffer] then
-			if client.supports_method and client.supports_method(method, { bufnr = buffer }) then
+			if client.supports_method and client:supports_method(method, buffer) then
 				clients[client][buffer] = true
 				vim.api.nvim_exec_autocmds("User", {
 					pattern = "LspSupportsMethod",
