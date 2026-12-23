@@ -8,6 +8,11 @@ return {
 		},
 		opts = {
 			completions = { lsp = { enabled = true } },
+			-- horizontal line between table rows
+			pipe_table = { grid = true },
+			-- keep the cursor line rendered in normal mode (insert mode still shows raw text)
+			anti_conceal = { enabled = false },
+			win_options = { concealcursor = { rendered = "nc" } },
 		},
 	},
 }
