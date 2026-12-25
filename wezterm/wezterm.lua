@@ -31,6 +31,12 @@ config.font_size = 16
 -- Linux 以 96 DPI 換算(Mac 是 72),12pt 才等於 Mac 上 16pt 的像素大小
 if wezterm.target_triple:find("linux") then
 	config.font_size = 12
+	-- 沒指定時中文會用到日文字型 IPAGothic
+	config.font = wezterm.font_with_fallback({
+		"JetBrainsMono Nerd Font Mono",
+		"FiraCode Nerd Font",
+		"Noto Sans CJK TC",
+	})
 end
 
 config.native_macos_fullscreen_mode = true
