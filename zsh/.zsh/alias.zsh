@@ -49,3 +49,19 @@ alias fixmouse="printf '\033[?1000l\033[?1002l\033[?1003l\033[?1006l'"
 ssh() { command ssh "$@"; local rc=$?; fixmouse; return $rc; }
 # as ssh host: on login, reset the client terminal's stuck mouse mode (after a dropped session)
 [[ -n $SSH_CONNECTION && -z $TMUX ]] && fixmouse
+
+# unraid NAS: mount /mnt/user on ~/mnt/unraid (sshfs, Linux only)
+# nasmount [ro|rw]: read-only by default; ssh logs in as root, so files created with rw belong to root
+if [[ $OSTYPE == linux* ]]; then
+  nasmount() {
+    local mode=${1:-ro} m=~/mnt/unraid
+    [[ $mode == (ro|rw) ]] || { echo "usage: nasmount [ro|rw]"; return 2; }
+    if mountpoint -q "$m"; then
+      echo "already mounted ($(findmnt -no OPTIONS "$m" | cut -d, -f1)): $m; run nasumount first to change mode"
+      return 1
+    fi
+    command mkdir -p "$m"
+    sshfs unraid:/mnt/user "$m" -o "$mode,reconnect,ServerAliveInterval=15" && echo "mounted ($mode): $m"
+  }
+  alias nasumount='fusermount3 -u ~/mnt/unraid'
+fi
