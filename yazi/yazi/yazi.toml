@@ -1,6 +1,7 @@
 [opener]
 play = [
-    { run = 'open -a IINA %s', orphan = true, for="macos", desc="Open With IINA"}
+    { run = 'open -a IINA %s', orphan = true, for="macos", desc="Open With IINA"},
+    { run = 'xdg-open %s1', orphan = true, for="linux", desc="Open"},
 ]
 
 [open]
