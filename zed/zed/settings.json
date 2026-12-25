@@ -39,11 +39,15 @@
     "calt": true
   },
   "theme": {
-    "mode": "system",
-    "light": "Ayu Light",
-    "dark": "Tokyo Night Storm"
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "Catppuccin Mocha"
   },
-  "icon_theme": "Catppuccin Mocha",
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Catppuccin Mocha",
+    "dark": "Catppuccin Mocha"
+  },
   "tabs": {
     "file_icons": true
   },
