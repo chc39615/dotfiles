@@ -28,6 +28,10 @@ config.font = wezterm.font_with_fallback({
 })
 -- 中文測試
 config.font_size = 16
+-- Linux 以 96 DPI 換算(Mac 是 72),12pt 才等於 Mac 上 16pt 的像素大小
+if wezterm.target_triple:find("linux") then
+	config.font_size = 12
+end
 
 config.native_macos_fullscreen_mode = true
 
