@@ -39,5 +39,5 @@ zstyle ':fzf-tab:*' popup-min-size 120 30
 # =========================================================================================
 
 source ~/.antidote/antidote.zsh
-# static file goes to $HOME, outside the dotfiles repo
-antidote load ~/.zsh/zsh_plugins.txt ~/.zsh_plugins.zsh
+# static file goes to the cache dir (outside the dotfiles repo), next to the plugins it points to
+antidote load ~/.zsh/zsh_plugins.txt ${XDG_CACHE_HOME:-$HOME/.cache}/zsh_plugins.zsh
