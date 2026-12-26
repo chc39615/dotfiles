@@ -52,16 +52,35 @@ ssh() { command ssh "$@"; local rc=$?; fixmouse; return $rc; }
 
 # unraid NAS: mount /mnt/user on ~/mnt/unraid (sshfs, Linux only)
 # nasmount [ro|rw]: read-only by default; ssh logs in as root, so files created with rw belong to root
+# no `reconnect`: if the NAS goes away, the mount fails after ~30s instead of hanging every program that touches it
+# nasumount [-f]: unmount; forced when the NAS does not answer, or with -f (drops unfinished writes)
 if [[ $OSTYPE == linux* ]]; then
   nasmount() {
-    local mode=${1:-ro} m=~/mnt/unraid
+    local mode=${1:-ro} m=~/mnt/unraid cur
     [[ $mode == (ro|rw) ]] || { echo "usage: nasmount [ro|rw]"; return 2; }
-    if mountpoint -q "$m"; then
-      echo "already mounted ($(findmnt -no OPTIONS "$m" | cut -d, -f1)): $m; run nasumount first to change mode"
+    # read the mount table only: touching a dead mount would hang
+    cur=$(awk -v m="$m" '$2 == m {print substr($4, 1, 2)}' /proc/mounts)
+    if [[ -n $cur ]]; then
+      echo "already mounted ($cur): $m; run nasumount first to change mode"
       return 1
     fi
     command mkdir -p "$m"
-    sshfs unraid:/mnt/user "$m" -o "$mode,reconnect,ServerAliveInterval=15" && echo "mounted ($mode): $m"
+    sshfs unraid:/mnt/user "$m" -o "$mode,ConnectTimeout=5,ServerAliveInterval=10,ServerAliveCountMax=2" && echo "mounted ($mode): $m"
   }
-  alias nasumount='fusermount3 -u ~/mnt/unraid'
+  nasumount() {
+    local m=~/mnt/unraid
+    if [[ $1 != -f ]]; then
+      timeout -s KILL 5 fusermount3 -u "$m" && return
+      awk -v m="$m" '$2 == m {f=1} END {exit !f}' /proc/mounts || return 1
+      if timeout -s KILL 5 ls "$m" >/dev/null 2>&1; then
+        echo "still in use: close the programs using it, or run nasumount -f"
+        return 1
+      fi
+      echo "NAS does not answer, forcing"
+    fi
+    pkill -KILL -u "$UID" -f "^sshfs unraid:/mnt/user $m "
+    fusermount3 -uz "$m" 2>/dev/null
+    ! awk -v m="$m" '$2 == m {f=1} END {exit !f}' /proc/mounts || { echo "could not unmount $m"; return 1; }
+    echo "unmounted: $m"
+  }
 fi
