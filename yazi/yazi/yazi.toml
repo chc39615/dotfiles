@@ -3,9 +3,13 @@ play = [
     { run = 'open -a IINA %s', orphan = true, for="macos", desc="Open With IINA"},
     { run = 'xdg-open %s1', orphan = true, for="linux", desc="Open"},
 ]
+calc = [
+    { run = 'if command -v localc >/dev/null; then localc %s; else xdg-open %s1; fi', orphan = true, for="linux", desc="Open With LibreOffice Calc"},
+]
 
 [open]
 prepend_rules = [
+    { url = "*.csv", use = [ "calc", "edit", "reveal" ] },
     { mime = "video/*", use = "play" },
     { mime = "audio/*", use = "play" },
 ]
