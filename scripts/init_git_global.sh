@@ -36,10 +36,6 @@ email=${email:-$DEFAULT_EMAIL}
 read -p "Enter your Git name (default: $DEFAULT_NAME): " name
 name=${name:-$DEFAULT_NAME}
 
-# Prompt user for autosetuprebase setting
-read -p "Set autosetuprebase to 'always'? (y/n, default: y): " set_rebase
-set_rebase=${set_rebase:-y}
-
 # Determine the secure store method based on the operating system
 secure_store=$(detect_secure_store)
 
@@ -61,12 +57,11 @@ echo "Setting Git global configuration..."
 git config --global user.email "$email"
 git config --global user.name "$name"
 
-if [[ "$set_rebase" =~ ^[Yy]$ ]]; then
-    git config --global branch.autosetuprebase always
-    echo "autosetuprebase has been set to 'always'."
-else
-    echo "autosetuprebase setting skipped."
-fi
+# git pull: fast-forward only; when diverged, choose explicitly (e.g. git pull --rebase)
+# Remove autosetuprebase set by older versions of this script: it makes new branches
+# rebase on pull, which overrides pull.ff
+git config --global pull.ff only
+git config --global --unset-all branch.autosetuprebase
 
 # Line endings: keep LF on checkout, convert CRLF -> LF on commit (all OSes, incl. Windows)
 # Repos that need specific endings should set them in .gitattributes
@@ -80,9 +75,7 @@ git config --global credential.helper "$credential_helper"
 echo "Git global configuration set:"
 echo "Email: $(git config --global user.email)"
 echo "Name:  $(git config --global user.name)"
-if git config --global branch.autosetuprebase &> /dev/null; then
-    echo "autosetuprebase: $(git config --global branch.autosetuprebase)"
-fi
+echo "pull.ff: $(git config --global pull.ff)"
 echo "Credential helper: $(git config --global credential.helper)"
 echo "core.autocrlf: $(git config --global core.autocrlf)"
 
